@@ -94,12 +94,22 @@ class SoundRecordNotifier extends ChangeNotifier {
   });
 
   /// To increase counter after 1 sencond
+  // void _mapCounterGenerater() {
+  //   _timerCounter = Timer(const Duration(seconds: 1), () {
+  //     _increaseCounterWhilePressed();
+  //     if (buttonPressed) _mapCounterGenerater();
+  //   });
+  // }
+
+
+  /// التعديل المقترح للدالة
   void _mapCounterGenerater() {
     _timerCounter = Timer(const Duration(seconds: 1), () {
       _increaseCounterWhilePressed();
       if (buttonPressed) _mapCounterGenerater();
     });
   }
+
 
   finishRecording() {
     if (buttonPressed) {
@@ -251,13 +261,14 @@ class SoundRecordNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-   /// this function to start record voice
+  /// this function to start record voice
   record(Function()? startRecord) async {
     if (!_isAcceptedPermission) {
       await Permission.microphone.request();
-      await Permission.manageExternalStorage.request();
+      // await Permission.manageExternalStorage.request();
       await Permission.storage.request();
       _isAcceptedPermission = true;
+      record(startRecord);
     } else {
       buttonPressed = true;
       String recordFilePath = await getFilePath();
@@ -279,16 +290,31 @@ class SoundRecordNotifier extends ChangeNotifier {
   }
 
   /// to check permission
-  voidInitialSound() async {
-    // if (Platform.isIOS) _isAcceptedPermission = true;
+  // voidInitialSound() async {
+  //   // if (Platform.isIOS) _isAcceptedPermission = true;
 
-    startRecord = false;
+  //   startRecord = false;
+  //   final status = await Permission.microphone.status;
+  //   if (status.isGranted) {
+  //     final result = await Permission.storage.request();
+  //     if (result.isGranted) {
+  //       _isAcceptedPermission = true;
+  //     }
+  //   }
+  // }
+
+
+  /// to check permission
+  voidInitialSound() async {
     final status = await Permission.microphone.status;
     if (status.isGranted) {
-      final result = await Permission.storage.request();
+      final result = await Permission.storage.request(); // أو manageExternalStorage حسب الحاجة
       if (result.isGranted) {
         _isAcceptedPermission = true;
+        notifyListeners(); // <--- أضف هذا السطر لتحديث الواجهة فور التحقق
       }
     }
   }
+
+
 }
